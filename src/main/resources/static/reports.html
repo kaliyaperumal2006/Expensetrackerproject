@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reports | Smart Expense Tracker</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 15px 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div><strong>Smart Expense Tracker</strong></div>
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="history.html">History</a>
+        <a href="reports.html">Reports</a>
+        <a href="login.html">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <h2>Financial Reports</h2>
+
+    <div class="charts">
+
+        <!-- PIE CHART -->
+        <div class="chart-card">
+            <h3>Category-wise Expense</h3>
+            <canvas id="expensePie"></canvas>
+        </div>
+
+        <!-- BAR CHART -->
+        <div class="chart-card">
+            <h3>Income vs Expense</h3>
+            <canvas id="incomeExpenseBar"></canvas>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const USER_ID = 1;
+    const API_URL = "http://localhost:8080/api/transactions/" + USER_ID;
+
+    let pieChart, barChart;
+
+    function loadReports() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+
+                let incomeTotal = 0;
+                let expenseTotal = 0;
+                let categoryMap = {};
+
+                data.forEach(t => {
+                    if (t.type === "INCOME") {
+                        incomeTotal += t.amount;
+                    } else {
+                        expenseTotal += t.amount;
+                        categoryMap[t.category] =
+                            (categoryMap[t.category] || 0) + t.amount;
+                    }
+                });
+
+                drawPieChart(categoryMap);
+                drawBarChart(incomeTotal, expenseTotal);
+            });
+    }
+
+    function drawPieChart(categoryData) {
+        const ctx = document.getElementById("expensePie");
+
+        if (pieChart) pieChart.destroy();
+
+        pieChart = new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: Object.keys(categoryData),
+                datasets: [{
+                    data: Object.values(categoryData),
+                    backgroundColor: [
+                        "#ff6384",
+                        "#36a2eb",
+                        "#ffce56",
+                        "#4caf50",
+                        "#9c27b0",
+                        "#ff9800"
+                    ]
+                }]
+            }
+        });
+    }
+
+    function drawBarChart(income, expense) {
+        const ctx = document.getElementById("incomeExpenseBar");
+
+        if (barChart) barChart.destroy();
+
+        barChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Income", "Expense"],
+                datasets: [{
+                    data: [income, expense],
+                    backgroundColor: ["#2ecc71", "#e74c3c"]
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    loadReports();
+</script>
+
+</body>
+</html>

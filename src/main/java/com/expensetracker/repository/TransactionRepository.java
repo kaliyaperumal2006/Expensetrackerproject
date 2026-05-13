@@ -1,0 +1,14 @@
+package com.expensetracker.repository;
+
+import com.expensetracker.model.Transaction;
+import com.expensetracker.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    List<Transaction> findByUser(User user);
+
+    List<Transaction> findByUserAndType(User user, String type);
+}
